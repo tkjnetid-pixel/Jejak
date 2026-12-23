@@ -1,0 +1,6 @@
+{
+  "name": "Bima Bros",
+  "description": "Game platformer retro piksel 50 model jalur dengan 5 musim, 50 level, sistem koin, musuh dinamis, papan peringkat global, kontrol sentuh responsif, dan auto-rotasi lanskap/potret.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

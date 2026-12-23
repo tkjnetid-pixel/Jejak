@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII global leaderboard entry representing a player's career best record across the 50 levels.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player (matches document ID).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display nickname shown on the global leaderboard.",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9 _\\-\\.]+$"
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Total accumulated career best score across completed levels."
+        },
+        "totalCoins": {
+          "type": "integer",
+          "description": "Total best coins collected across all 50 levels."
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Total mastery stars earned (0 to 150 across 50 levels)."
+        },
+        "levelsCleared": {
+          "type": "integer",
+          "description": "Count of distinct levels completed (0 to 50)."
+        },
+        "highestLevel": {
+          "type": "integer",
+          "description": "Highest level reached (1 to 50)."
+        },
+        "bestTimeMs": {
+          "type": "integer",
+          "description": "Best clear time in milliseconds for the player's fastest level run."
+        },
+        "seasonTheme": {
+          "type": "string",
+          "description": "Season badge representing the player's highest reached season.",
+          "enum": ["semi", "panas", "gugur", "dingin", "badai"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the player first joined the leaderboard."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest record update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "totalScore",
+        "totalCoins",
+        "totalStars",
+        "levelsCleared",
+        "highestLevel",
+        "bestTimeMs",
+        "seasonTheme",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerProgress": {
+      "title": "PlayerProgress",
+      "description": "Private per-user game progress sync document storing unlocked level and per-level best records.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player chosen nickname.",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9 _\\-\\.]+$"
+        },
+        "unlockedLevel": {
+          "type": "integer",
+          "description": "Highest unlocked level index (1 to 50)."
+        },
+        "totalCoins": {
+          "type": "integer",
+          "description": "Total best coins collected across levels."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Total best score across levels."
+        },
+        "levelRecords": {
+          "type": "object",
+          "description": "Bounded map (max 50 entries) keyed by level ID '1'..'50' storing compact best run stats."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress doc was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest save."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "unlockedLevel",
+        "totalCoins",
+        "totalScore",
+        "levelRecords",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII global leaderboard entries keyed by player UID. Bounded read queries only (limit <= 50)."
+    },
+    "/users/{userId}/private/progress": {
+      "schema": { "$ref": "#/entities/PlayerProgress" },
+      "description": "Strictly owner-only private save data for cross-device progress across 50 levels."
+    }
+  }
+}

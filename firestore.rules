@@ -1,0 +1,147 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isVerifiedEmail() && request.auth.uid == userId;
+    }
+
+    function isValidDisplayName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 24 && name.matches('^[a-zA-Z0-9 _\\-\\.]+$');
+    }
+
+    function isValidSeasonTheme(theme) {
+      return theme is string && theme in ['semi', 'panas', 'gugur', 'dingin', 'badai'];
+    }
+
+    // Validation Blueprint: LeaderboardEntry
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'totalScore', 'totalCoins', 'totalStars',
+          'levelsCleared', 'highestLevel', 'bestTimeMs', 'seasonTheme',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'totalScore', 'totalCoins', 'totalStars',
+          'levelsCleared', 'highestLevel', 'bestTimeMs', 'seasonTheme',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidDisplayName(data.displayName)
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 99999999
+        && data.totalCoins is int && data.totalCoins >= 0 && data.totalCoins <= 999999
+        && data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 150
+        && data.levelsCleared is int && data.levelsCleared >= 0 && data.levelsCleared <= 50
+        && data.highestLevel is int && data.highestLevel >= 1 && data.highestLevel <= 50
+        && data.bestTimeMs is int && data.bestTimeMs >= 0 && data.bestTimeMs <= 9999999
+        && isValidSeasonTheme(data.seasonTheme)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PlayerProgress
+    function isValidPlayerProgress(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'unlockedLevel', 'totalCoins',
+          'totalScore', 'levelRecords', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'unlockedLevel', 'totalCoins',
+          'totalScore', 'levelRecords', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidDisplayName(data.displayName)
+        && data.unlockedLevel is int && data.unlockedLevel >= 1 && data.unlockedLevel <= 50
+        && data.totalCoins is int && data.totalCoins >= 0 && data.totalCoins <= 999999
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 99999999
+        && data.levelRecords is map && data.levelRecords.size() <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Public non-PII global leaderboard (keyed by player UID)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit != null
+        && request.query.limit <= 50
+        && resource.data.totalScore >= 0;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().totalScore >= existing().totalScore
+        && incoming().totalCoins >= existing().totalCoins
+        && incoming().totalStars >= existing().totalStars
+        && incoming().levelsCleared >= existing().levelsCleared
+        && incoming().highestLevel >= existing().highestLevel
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'totalScore', 'totalCoins', 'totalStars',
+          'levelsCleared', 'highestLevel', 'bestTimeMs', 'seasonTheme',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Strictly isolated private progress sync per player
+    match /users/{userId}/private/progress {
+      allow get: if isOwner(userId) && isValidId(userId);
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidPlayerProgress(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidPlayerProgress(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'unlockedLevel', 'totalCoins',
+          'totalScore', 'levelRecords', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+  }
+}

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #0b1020;
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-pixel {
+  font-family: 'Press Start 2P', monospace;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.touch-btn {
+  touch-action: none;
+  transition: transform 60ms cubic-bezier(0.16, 1, 0.3, 1), background-color 80ms ease, filter 80ms ease;
+}
+
+.touch-btn-active {
+  transform: translateY(3px) scale(0.95);
+  filter: brightness(1.18);
+}
+
+.retro-panel {
+  background: rgba(15, 23, 42, 0.92);
+  border: 3px solid #e2e8f0;
+  box-shadow: 0 6px 0 #020617, inset 0 2px 0 rgba(255, 255, 255, 0.14);
+}
+
+.retro-btn {
+  border: 2px solid #0f172a;
+  box-shadow: 0 4px 0 #0f172a, inset 0 2px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 70ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 70ms ease, filter 80ms ease;
+}
+
+.retro-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0f172a, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 6px);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
+}
+
+.safe-x {
+  padding-left: max(env(safe-area-inset-left), 10px);
+  padding-right: max(env(safe-area-inset-right), 10px);
+}
+
+/* Crisp custom scrollbars for level select & leaderboard panels */
+.retro-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.retro-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.retro-scroll::-webkit-scrollbar-thumb {
+  background: rgba(250, 204, 21, 0.65);
+}
+
+.retro-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(250, 204, 21, 0.9);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow {
+    animation: none;
+  }
+}
