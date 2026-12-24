@@ -101,6 +101,8 @@ const GRAVITY = 1040;
 const MAX_FALL = 460;
 const PLAYER_RUN_SPEED = 148;
 const PLAYER_JUMP_VEL = -345;
+const PLAYER_DOUBLE_JUMP_VEL = -395;
+const MAX_AIR_JUMPS = 1;
 const SPRING_VEL = -455;
 const WORLD_HEIGHT_PX = LEVEL_ROWS * TILE_SIZE; // 240px
 
@@ -242,6 +244,8 @@ export class Bima3DEngine {
     onIce: false,
     coyoteTimer: 0,
     jumpBuffer: 0,
+    airJumpsLeft: MAX_AIR_JUMPS,
+    isDoubleJumping: false,
     power: 'small' as PowerState,
     invulnTimer: 0,
     starTimer: 0,
@@ -895,6 +899,8 @@ export class Bima3DEngine {
     this.player.onIce = false;
     this.player.coyoteTimer = 0;
     this.player.jumpBuffer = 0;
+    this.player.airJumpsLeft = MAX_AIR_JUMPS;
+    this.player.isDoubleJumping = false;
     this.player.dead = false;
     this.player.deadTimer = 0;
     this.player.winning = false;
@@ -1260,6 +1266,8 @@ export class Bima3DEngine {
 
     if (p.onGround) {
       p.coyoteTimer = 0.11;
+      p.airJumpsLeft = MAX_AIR_JUMPS;
+      p.isDoubleJumping = false;
       this.comboCount = 0;
     } else {
       p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
@@ -1271,14 +1279,28 @@ export class Bima3DEngine {
       p.onGround = false;
       p.coyoteTimer = 0;
       p.jumpBuffer = 0;
+      p.isDoubleJumping = false;
       p.squashX = 0.78;
       p.squashY = 1.24;
       audio.playJump(p.power !== 'small');
       this.spawnParticles(p.x + p.w / 2, p.y + p.h, 0xe2e8f0, 4, 3);
+    } else if (p.jumpBuffer > 0 && p.coyoteTimer <= 0 && p.airJumpsLeft > 0) {
+      p.vy = PLAYER_DOUBLE_JUMP_VEL;
+      p.airJumpsLeft -= 1;
+      p.jumpBuffer = 0;
+      p.isDoubleJumping = true;
+      p.squashX = 0.72;
+      p.squashY = 1.32;
+      audio.playJump(true);
+      this.spawnParticles(p.x + p.w / 2, p.y + p.h, 0x7dd3fc, 6, 4.5);
+      this.spawnParticles(p.x + p.w / 2, p.y + p.h, 0xfef08a, 4, 3.8);
     }
 
-    if (!this.input.jump && p.vy < -140) {
+    // Gentle release cut on first jump only so quick double-taps always reach full high arc!
+    if (!this.input.jump && !p.isDoubleJumping && p.vy < -140) {
       p.vy *= 0.94;
+    } else if (!this.input.jump && p.isDoubleJumping && p.vy < -280) {
+      p.vy *= 0.985;
     }
 
     if (this.input.fireJustPressed && p.power === 'fire' && p.fireCooldown <= 0 && this.fireballs.length < 3) {
@@ -1371,6 +1393,8 @@ export class Bima3DEngine {
           p.y = bottomRow * TILE_SIZE - p.h;
           p.vy = SPRING_VEL;
           p.onGround = false;
+          p.airJumpsLeft = MAX_AIR_JUMPS;
+          p.isDoubleJumping = false;
           p.squashX = 0.72;
           p.squashY = 1.32;
           audio.playSpring();
@@ -1750,6 +1774,8 @@ export class Bima3DEngine {
 
         if (isStomp && e.kind !== 'spiker' && e.kind !== 'lavaorb') {
           p.vy = -255;
+          p.airJumpsLeft = MAX_AIR_JUMPS;
+          p.isDoubleJumping = false;
           p.squashX = 1.22;
           p.squashY = 0.78;
           this.hitstopTimer = 0.036;
