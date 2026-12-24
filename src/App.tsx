@@ -25,7 +25,7 @@ import {
   syncProgressAndLeaderboard,
 } from './firebase/leaderboard';
 import { audio } from './game/audio';
-import { BimaEngine } from './game/engine';
+import { Bima3DEngine } from './game3d/engine3d';
 import { SEASON_MAP } from './game/seasons';
 import type {
   GameScreen,
@@ -71,8 +71,8 @@ function detectOrientation(): OrientationMode {
 function GameShell() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const engineRef = useRef<BimaEngine | null>(null);
+  const engineRef = useRef<Bima3DEngine | null>(null);
+  const [contextLost, setContextLost] = useState(false);
 
   const [screen, setScreen] = useState<GameScreen>('TITLE');
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
@@ -188,16 +188,18 @@ function GameShell() {
     audio.playGameOver();
   }, []);
 
-  // Boot canvas game engine once
+  // Boot Three.js 3D game engine once inside isolated mount container
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const engine = new BimaEngine(
-      canvas,
+    const host = canvasHostRef.current;
+    if (!host) return;
+    const engine = new Bima3DEngine(
+      host,
       {
         onHudUpdate: (nextHud) => setHud(nextHud),
         onLevelClear: handleLevelClear,
         onGameOver: handleGameOver,
+        onContextLost: () => setContextLost(true),
+        onContextRestored: () => setContextLost(false),
       },
       (lvlId) => progressRef.current.levelRecords[String(lvlId)]?.score ?? 0,
     );
@@ -467,14 +469,22 @@ function GameShell() {
           isPortrait && screen === 'PLAYING' ? 'flex-col' : 'flex-col'
         }`}
       >
-        {/* Canvas Container */}
+        {/* Isolated WebGL 3D Viewport Host */}
         <div
-          ref={canvasHostRef}
-          className={`relative w-full overflow-hidden ${
+          className={`relative w-full overflow-hidden bg-sky-900 ${
             isPortrait && screen === 'PLAYING' ? 'h-[66%]' : 'flex-1 h-full'
           }`}
         >
-          <canvas ref={canvasRef} className="block w-full h-full pixelated" />
+          <div ref={canvasHostRef} className="w-full h-full" />
+
+          {contextLost && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/90 p-4 text-center">
+              <div className="retro-panel p-4 rounded-xl max-w-xs space-y-2">
+                <p className="font-pixel text-xs text-amber-400">Memulihkan Grafis 3D</p>
+                <p className="text-xs text-slate-300">Koneksi WebGL terputus sementara, mohon tunggu sebentar.</p>
+              </div>
+            </div>
+          )}
 
           {/* Boss HP banner when fighting a season boss */}
           {screen === 'PLAYING' && hud.bossMaxHp > 0 && (
@@ -545,7 +555,7 @@ function GameShell() {
               BIMA BROS
             </h1>
             <p className="mt-3 text-sm sm:text-base font-semibold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
-              50 Model Jalur · 5 Musim · 50 Level
+              Petualangan 3D · 50 Model Jalur · 5 Musim
             </p>
 
             {/* Primary CTA */}
@@ -594,7 +604,7 @@ function GameShell() {
 
       {/* PAUSE MODAL */}
       {screen === 'PAUSED' && !showLevelSelect && !showLeaderboard && (
-        <div className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-4">
           <div className="retro-panel w-full max-w-xs p-5 rounded-xl text-center space-y-4">
             <h2 className="font-pixel text-sm text-amber-400">Permainan Dijeda</h2>
             <p className="text-xs text-slate-300">
@@ -651,7 +661,7 @@ function GameShell() {
 
       {/* LEVEL CLEAR MODAL */}
       {screen === 'LEVEL_CLEAR' && clearSummary && (
-        <div className="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-40 bg-slate-950/85 flex items-center justify-center p-4">
           <div className="retro-panel w-full max-w-sm p-5 rounded-xl text-center space-y-4">
             <h2 className="font-pixel text-sm text-emerald-400">
               {clearSummary.isFinalLevel ? 'TAMAT! JUARA!' : 'JALUR SELESAI!'}
@@ -734,7 +744,7 @@ function GameShell() {
 
       {/* GAME OVER MODAL */}
       {screen === 'GAME_OVER' && gameOverInfo && (
-        <div className="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-40 bg-slate-950/85 flex items-center justify-center p-4">
           <div className="retro-panel w-full max-w-xs p-5 rounded-xl text-center space-y-4">
             <h2 className="font-pixel text-sm text-rose-400">Permainan Berakhir</h2>
             <p className="text-xs text-slate-300 font-mono-num">

@@ -173,7 +173,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
         onPointerMove={handleDpadMove}
         onPointerUp={handleDpadUp}
         onPointerCancel={handleDpadUp}
-        className="pointer-events-auto touch-btn flex items-center gap-2 bg-slate-950/35 backdrop-blur-[2px] border border-white/20 p-1.5 rounded-2xl"
+        className="pointer-events-auto touch-btn flex items-center gap-2 bg-slate-950/55 border border-white/25 p-1.5 rounded-2xl"
         aria-label="Kontrol Arah Kiri dan Kanan"
       >
         <div
