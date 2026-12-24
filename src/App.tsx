@@ -5,6 +5,8 @@ import {
   Crown,
   Heart,
   Map,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
@@ -81,6 +83,7 @@ function GameShell() {
 
   const [orientation, setOrientation] = useState<OrientationMode>(() => detectOrientation());
   const [orientationLock, setOrientationLock] = useState<'auto' | OrientationMode>('auto');
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [muted, setMuted] = useState<boolean>(() => audio.isMuted());
 
   const [showLevelSelect, setShowLevelSelect] = useState(false);
@@ -314,22 +317,97 @@ function GameShell() {
     engineRef.current?.setInput(next);
   }, []);
 
-  const startLevel = useCallback((levelId: number, resetLives = true) => {
-    const maxAllowed = Math.max(1, Math.min(50, progressRef.current.unlockedLevel || 1));
-    const safeLevelId = Math.max(1, Math.min(50, levelId));
-    if (safeLevelId > maxAllowed) {
-      return;
+  const requestFullscreenAndLandscape = useCallback(async () => {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+    };
+    const rootEl = (document.documentElement ?? containerRef.current) as (HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    }) | null;
+
+    if (rootEl && !doc.fullscreenElement && !doc.webkitFullscreenElement) {
+      try {
+        if (typeof rootEl.requestFullscreen === 'function') {
+          await rootEl.requestFullscreen({ navigationUI: 'hide' });
+        } else if (typeof rootEl.webkitRequestFullscreen === 'function') {
+          await rootEl.webkitRequestFullscreen();
+        }
+      } catch {
+        // Browsers may block fullscreen outside a user gesture or inside restricted iframes
+      }
     }
-    audio.playClick();
-    audio.unlock();
-    setShowLevelSelect(false);
-    setShowLeaderboard(false);
-    setClearSummary(null);
-    setGameOverInfo(null);
-    setScreen('PLAYING');
-    engineRef.current?.loadLevel(safeLevelId, resetLives, false);
-    engineRef.current?.setPaused(false);
+
+    try {
+      const orientationApi = window.screen.orientation as unknown as {
+        lock?: (mode: string) => Promise<void>;
+      };
+      if (orientationApi && typeof orientationApi.lock === 'function') {
+        await orientationApi.lock('landscape');
+      }
+    } catch {
+      // Safe fallback when browser/platform disallows orientation lock
+    }
   }, []);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    audio.playClick();
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      try {
+        if (typeof doc.exitFullscreen === 'function') {
+          await doc.exitFullscreen();
+        } else if (typeof doc.webkitExitFullscreen === 'function') {
+          await doc.webkitExitFullscreen();
+        }
+      } catch {
+        // ignore exit error
+      }
+    } else {
+      setOrientationLock('landscape');
+      await requestFullscreenAndLandscape();
+    }
+  }, [requestFullscreenAndLandscape]);
+
+  // Keep fullscreen indicator synced & attempt auto-landscape fullscreen on launch
+  useEffect(() => {
+    const syncFs = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      setIsFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement));
+    };
+    syncFs();
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+    void requestFullscreenAndLandscape();
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFs);
+      document.removeEventListener('webkitfullscreenchange', syncFs);
+    };
+  }, [requestFullscreenAndLandscape]);
+
+  const startLevel = useCallback(
+    (levelId: number, resetLives = true) => {
+      const maxAllowed = Math.max(1, Math.min(50, progressRef.current.unlockedLevel || 1));
+      const safeLevelId = Math.max(1, Math.min(50, levelId));
+      if (safeLevelId > maxAllowed) {
+        return;
+      }
+      audio.playClick();
+      audio.unlock();
+      setOrientationLock('landscape');
+      void requestFullscreenAndLandscape();
+      setShowLevelSelect(false);
+      setShowLeaderboard(false);
+      setClearSummary(null);
+      setGameOverInfo(null);
+      setScreen('PLAYING');
+      engineRef.current?.loadLevel(safeLevelId, resetLives, false);
+      engineRef.current?.setPaused(false);
+    },
+    [requestFullscreenAndLandscape],
+  );
 
   const handleToggleRotate = useCallback(async () => {
     audio.playClick();
@@ -427,6 +505,15 @@ function GameShell() {
 
           {/* Right: Compact utility buttons */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleToggleFullscreen()}
+              title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh Lanskap'}
+              aria-label={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh Lanskap'}
+              className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-emerald-300 cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
             <button
               type="button"
               onClick={handleToggleRotate}
@@ -533,6 +620,14 @@ function GameShell() {
         <div className="fixed inset-0 z-40 flex flex-col items-center justify-center p-3 sm:p-4 overflow-y-auto safe-x safe-top safe-bottom bg-gradient-to-b from-slate-950/35 via-slate-950/20 to-slate-950/65">
           {/* Quick Top Controls on Title */}
           <div className="fixed top-2 right-2 sm:top-3 sm:right-3 safe-top safe-x flex items-center gap-2 z-50">
+            <button
+              type="button"
+              onClick={() => void handleToggleFullscreen()}
+              className="retro-btn bg-slate-900/90 hover:bg-slate-800 text-emerald-300 text-[11px] font-semibold px-2.5 py-1.5 sm:py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+              <span>{isFullscreen ? 'Normal' : 'Full Screen'}</span>
+            </button>
             <button
               type="button"
               onClick={handleToggleRotate}

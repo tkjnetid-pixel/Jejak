@@ -54,15 +54,27 @@ jobs:
           fi
           node << 'EOF'
           const fs = require('fs');
-          const p = 'android/app/src/main/AndroidManifest.xml';
-          if (fs.existsSync(p)) {
-            let xml = fs.readFileSync(p, 'utf8');
+          const manifestPath = 'android/app/src/main/AndroidManifest.xml';
+          if (fs.existsSync(manifestPath)) {
+            let xml = fs.readFileSync(manifestPath, 'utf8');
             if (!xml.includes('android:screenOrientation')) {
-              xml = xml.replace('<activity', '<activity\n            android:screenOrientation="fullUser"');
+              xml = xml.replace('<activity', '<activity\n            android:screenOrientation="sensorLandscape"');
             } else {
-              xml = xml.replace(/android:screenOrientation="[^"]*"/, 'android:screenOrientation="fullUser"');
+              xml = xml.replace(/android:screenOrientation="[^"]*"/, 'android:screenOrientation="sensorLandscape"');
             }
-            fs.writeFileSync(p, xml);
+            fs.writeFileSync(manifestPath, xml);
+          }
+
+          const stylesPath = 'android/app/src/main/res/values/styles.xml';
+          if (fs.existsSync(stylesPath)) {
+            let styles = fs.readFileSync(stylesPath, 'utf8');
+            if (!styles.includes('android:windowFullscreen')) {
+              styles = styles.replace(
+                /(<style[^>]*name="AppTheme\.NoActionBar"[^>]*>[\s\S]*?)(<\/style>)/,
+                '$1        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n    $2'
+              );
+            }
+            fs.writeFileSync(stylesPath, styles);
           }
           EOF
           npx cap sync android
