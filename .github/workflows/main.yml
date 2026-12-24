@@ -77,6 +77,28 @@ jobs:
             fs.writeFileSync(stylesPath, styles);
           }
           EOF
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+          fi
+          SRC_ICON="public/icons/icon-512.png"
+          if [ -f "$SRC_ICON" ]; then
+            for entry in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
+              IFS=':' read -r density size fgsize <<< "$entry"
+              DIR="android/app/src/main/res/mipmap-$density"
+              mkdir -p "$DIR"
+              convert "$SRC_ICON" -resize "${size}x${size}" -strip "$DIR/ic_launcher.png"
+              convert "$SRC_ICON" -resize "${size}x${size}" \( +clone -alpha extract -draw "fill black polygon 0,0 0,$size $size,$size $size,0 fill white circle $((size/2)),$((size/2)) $((size/2)),0" \) -alpha off -compose CopyOpacity -composite -strip "$DIR/ic_launcher_round.png"
+              inner=$((fgsize * 76 / 100))
+              convert -size "${fgsize}x${fgsize}" xc:none \( "$SRC_ICON" -resize "${inner}x${inner}" \) -gravity center -composite -strip "$DIR/ic_launcher_foreground.png"
+            done
+            BG_XML="android/app/src/main/res/values/ic_launcher_background.xml"
+            cat > "$BG_XML" << 'BGEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#3A9BDC</color>
+          </resources>
+          BGEOF
+          fi
           npx cap sync android
 
       - name: Build Debug APK

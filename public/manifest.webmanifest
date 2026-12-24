@@ -1,0 +1,24 @@
+{
+  "name": "Pendekar Caping 3D",
+  "short_name": "Pendekar 3D",
+  "description": "Game platformer 3D dengan 50 model jalur, 5 musim, koin, musuh dinamis, dan papan peringkat global.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -647,16 +647,24 @@ function GameShell() {
           </div>
 
           <div className="flex flex-col items-center text-center max-w-lg w-full py-2">
-            <h1
-              className="font-pixel text-2xl sm:text-4xl text-amber-400 leading-snug animate-float-slow"
-              style={{
-                textShadow: '0 5px 0 #78350f, 0 8px 18px rgba(0,0,0,0.65)',
-              }}
-            >
-              PENDEKAR
-              <br />
-              CAPING 3D
-            </h1>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+              <img
+                src="/icons/icon-192.png"
+                alt="Ikon Pendekar Caping 3D"
+                referrerPolicy="no-referrer"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-300 shadow-[0_6px_0_#78350f,0_10px_22px_rgba(0,0,0,0.55)] shrink-0 animate-float-slow"
+              />
+              <h1
+                className="font-pixel text-xl sm:text-3xl text-amber-400 leading-snug text-center sm:text-left"
+                style={{
+                  textShadow: '0 5px 0 #78350f, 0 8px 18px rgba(0,0,0,0.65)',
+                }}
+              >
+                PENDEKAR
+                <br />
+                CAPING 3D
+              </h1>
+            </div>
             <p className="mt-2 sm:mt-3 text-xs sm:text-base font-semibold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
               Petualangan 3D · 50 Model Jalur · 5 Musim
             </p>
