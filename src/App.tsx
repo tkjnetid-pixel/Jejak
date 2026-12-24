@@ -173,6 +173,7 @@ function GameShell() {
           [k]: nextRec,
         },
       });
+      progressRef.current = updated;
       saveLocalProgress(updated);
       if (userRef.current) {
         void syncProgressAndLeaderboard(userRef.current, updated).catch(() => {});
@@ -314,6 +315,11 @@ function GameShell() {
   }, []);
 
   const startLevel = useCallback((levelId: number, resetLives = true) => {
+    const maxAllowed = Math.max(1, Math.min(50, progressRef.current.unlockedLevel || 1));
+    const safeLevelId = Math.max(1, Math.min(50, levelId));
+    if (safeLevelId > maxAllowed) {
+      return;
+    }
     audio.playClick();
     audio.unlock();
     setShowLevelSelect(false);
@@ -321,7 +327,7 @@ function GameShell() {
     setClearSummary(null);
     setGameOverInfo(null);
     setScreen('PLAYING');
-    engineRef.current?.loadLevel(levelId, resetLives, false);
+    engineRef.current?.loadLevel(safeLevelId, resetLives, false);
     engineRef.current?.setPaused(false);
   }, []);
 
@@ -360,11 +366,11 @@ function GameShell() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full overflow-hidden bg-slate-950 flex flex-col select-none"
+      className="relative w-full h-[100dvh] overflow-hidden bg-slate-950 flex flex-col select-none"
     >
-      {/* Minimal Top HUD (strictly compact so mobile height < 15%) */}
+      {/* Minimal Top HUD (strictly compact so mobile landscape height < 15%) */}
       {screen !== 'TITLE' && (
-        <header className="relative z-30 w-full safe-top safe-x bg-slate-950/92 border-b-2 border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+        <header className="relative z-30 w-full safe-top safe-x bg-slate-950/92 border-b-2 border-slate-800 px-3 py-1 flex items-center justify-between gap-2 shrink-0">
           {/* Left: Score, Coins, Lives */}
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 font-mono-num">
             <div className="flex flex-col leading-none">
@@ -394,7 +400,7 @@ function GameShell() {
               >
                 {hud.levelCode}
               </span>
-              <span className="hidden md:inline text-[11px] text-slate-300 truncate max-w-[160px]">
+              <span className="hidden sm:inline text-[11px] text-slate-300 truncate max-w-[160px]">
                 {hud.modelJalur}
               </span>
             </div>
@@ -524,13 +530,13 @@ function GameShell() {
 
       {/* TITLE OVERLAY (floating cleanly over live animated seasonal world) */}
       {screen === 'TITLE' && (
-        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-950/35 via-slate-950/20 to-slate-950/65">
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center p-3 sm:p-4 overflow-y-auto safe-x safe-top safe-bottom bg-gradient-to-b from-slate-950/35 via-slate-950/20 to-slate-950/65">
           {/* Quick Top Controls on Title */}
-          <div className="fixed top-3 right-3 safe-top safe-x flex items-center gap-2">
+          <div className="fixed top-2 right-2 sm:top-3 sm:right-3 safe-top safe-x flex items-center gap-2 z-50">
             <button
               type="button"
               onClick={handleToggleRotate}
-              className="retro-btn bg-slate-900/90 hover:bg-slate-800 text-sky-300 text-[11px] font-semibold px-2.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+              className="retro-btn bg-slate-900/90 hover:bg-slate-800 text-sky-300 text-[11px] font-semibold px-2.5 py-1.5 sm:py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>{isPortrait ? 'Potret' : 'Lanskap'}</span>
@@ -539,13 +545,13 @@ function GameShell() {
               type="button"
               onClick={handleToggleMute}
               aria-label={muted ? 'Nyalakan Suara' : 'Matikan Suara'}
-              className="retro-btn bg-slate-900/90 hover:bg-slate-800 text-slate-100 p-2 rounded-lg cursor-pointer"
+              className="retro-btn bg-slate-900/90 hover:bg-slate-800 text-slate-100 p-1.5 sm:p-2 rounded-lg cursor-pointer"
             >
               {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4" />}
             </button>
           </div>
 
-          <div className="flex flex-col items-center text-center max-w-lg w-full">
+          <div className="flex flex-col items-center text-center max-w-lg w-full py-2">
             <h1
               className="font-pixel text-2xl sm:text-4xl text-amber-400 leading-snug animate-float-slow"
               style={{
@@ -556,32 +562,34 @@ function GameShell() {
               <br />
               CAPING 3D
             </h1>
-            <p className="mt-3 text-sm sm:text-base font-semibold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+            <p className="mt-2 sm:mt-3 text-xs sm:text-base font-semibold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
               Petualangan 3D · 50 Model Jalur · 5 Musim
             </p>
 
             {/* Primary CTA */}
-            <div className="mt-7 flex flex-col gap-3 w-full max-w-xs">
+            <div className="mt-4 sm:mt-7 flex flex-col gap-2.5 w-full max-w-xs">
               <button
                 type="button"
                 onClick={() => startLevel(progress.unlockedLevel || 1, true)}
-                className="retro-btn w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-pixel text-xs sm:text-sm py-4 px-6 rounded-xl flex items-center justify-center gap-2.5 cursor-pointer"
+                className="retro-btn w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-pixel text-xs sm:text-sm py-3 sm:py-4 px-5 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Play className="w-5 h-5 fill-slate-950" />
-                MULAI MAIN
+                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-slate-950" />
+                {(progress.unlockedLevel || 1) > 1
+                  ? `LANJUT LV ${progress.unlockedLevel}`
+                  : 'MULAI MAIN'}
               </button>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     audio.playClick();
                     setShowLevelSelect(true);
                   }}
-                  className="retro-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="retro-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs py-2.5 sm:py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Map className="w-4 h-4" />
-                  50 Jalur
+                  50 Jalur ({progress.unlockedLevel || 1}/50)
                 </button>
                 <button
                   type="button"
@@ -589,7 +597,7 @@ function GameShell() {
                     audio.playClick();
                     setShowLeaderboard(true);
                   }}
-                  className="retro-btn bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="retro-btn bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-xs py-2.5 sm:py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Trophy className="w-4 h-4" />
                   Peringkat
@@ -597,8 +605,8 @@ function GameShell() {
               </div>
             </div>
 
-            <p className="mt-6 text-[11px] sm:text-xs text-slate-100/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-              Layar otomatis menyesuaikan mode lanskap & potret · Gunakan sentuhan atau WASD / Spasi
+            <p className="mt-3 sm:mt-5 text-[10px] sm:text-xs text-slate-100/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+              Mendukung layar lanskap & potret · Selesaikan jalur satu per satu untuk membuka semua 50 level
             </p>
           </div>
         </div>
@@ -606,13 +614,13 @@ function GameShell() {
 
       {/* PAUSE MODAL */}
       {screen === 'PAUSED' && !showLevelSelect && !showLeaderboard && (
-        <div className="fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-4">
-          <div className="retro-panel w-full max-w-xs p-5 rounded-xl text-center space-y-4">
-            <h2 className="font-pixel text-sm text-amber-400">Permainan Dijeda</h2>
+        <div className="fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-3 safe-x safe-top safe-bottom">
+          <div className="retro-panel w-full max-w-xs max-h-[94dvh] overflow-y-auto retro-scroll p-4 rounded-xl text-center space-y-3">
+            <h2 className="font-pixel text-xs sm:text-sm text-amber-400">Permainan Dijeda</h2>
             <p className="text-xs text-slate-300">
               {hud.seasonName} · {hud.levelCode} {hud.modelJalur}
             </p>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={() => setScreen('PLAYING')}
@@ -663,10 +671,10 @@ function GameShell() {
 
       {/* LEVEL CLEAR MODAL */}
       {screen === 'LEVEL_CLEAR' && clearSummary && (
-        <div className="fixed inset-0 z-40 bg-slate-950/85 flex items-center justify-center p-4">
-          <div className="retro-panel w-full max-w-sm p-5 rounded-xl text-center space-y-4">
-            <h2 className="font-pixel text-sm text-emerald-400">
-              {clearSummary.isFinalLevel ? 'TAMAT! JUARA!' : 'JALUR SELESAI!'}
+        <div className="fixed inset-0 z-40 bg-slate-950/85 flex items-center justify-center p-3 safe-x safe-top safe-bottom">
+          <div className="retro-panel w-full max-w-sm max-h-[94dvh] overflow-y-auto retro-scroll p-4 rounded-xl text-center space-y-2.5">
+            <h2 className="font-pixel text-xs sm:text-sm text-emerald-400">
+              {clearSummary.isFinalLevel ? 'TAMAT! SEMUA 50 JALUR TERBUKA!' : 'JALUR SELESAI!'}
             </h2>
             <p className="text-xs text-slate-200">
               {clearSummary.levelCode} · {clearSummary.modelJalur}
@@ -707,8 +715,13 @@ function GameShell() {
               </div>
             </div>
 
+            {!clearSummary.isFinalLevel && (
+              <p className="text-[11px] font-semibold text-emerald-300">
+                Jalur Level {clearSummary.levelId + 1} kini terbuka!
+              </p>
+            )}
             {clearSummary.isNewBestScore && (
-              <p className="text-xs font-semibold text-amber-300">
+              <p className="text-[11px] font-semibold text-amber-300">
                 Rekor pribadi baru tercapai!
               </p>
             )}
@@ -746,9 +759,9 @@ function GameShell() {
 
       {/* GAME OVER MODAL */}
       {screen === 'GAME_OVER' && gameOverInfo && (
-        <div className="fixed inset-0 z-40 bg-slate-950/85 flex items-center justify-center p-4">
-          <div className="retro-panel w-full max-w-xs p-5 rounded-xl text-center space-y-4">
-            <h2 className="font-pixel text-sm text-rose-400">Permainan Berakhir</h2>
+        <div className="fixed inset-0 z-40 bg-slate-950/85 flex items-center justify-center p-3 safe-x safe-top safe-bottom">
+          <div className="retro-panel w-full max-w-xs max-h-[94dvh] overflow-y-auto retro-scroll p-4 rounded-xl text-center space-y-3">
+            <h2 className="font-pixel text-xs sm:text-sm text-rose-400">Permainan Berakhir</h2>
             <p className="text-xs text-slate-300 font-mono-num">
               Skor Akhir: <strong className="text-amber-300">{gameOverInfo.score.toLocaleString('id-ID')}</strong>
             </p>

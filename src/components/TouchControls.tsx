@@ -165,7 +165,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
 
   // LANDSCAPE MODE: Sleek translucent corner overlays leaving the center playfield crystal clear
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between safe-x safe-bottom pb-3 px-4">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between safe-x safe-bottom pb-2 sm:pb-3 px-3 sm:px-4">
       {/* Left/Right slide-enabled D-Pad */}
       <div
         ref={dpadRef}
@@ -173,38 +173,38 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
         onPointerMove={handleDpadMove}
         onPointerUp={handleDpadUp}
         onPointerCancel={handleDpadUp}
-        className="pointer-events-auto touch-btn flex items-center gap-2 bg-slate-950/55 border border-white/25 p-1.5 rounded-2xl"
+        className="pointer-events-auto touch-btn flex items-center gap-1.5 sm:gap-2 bg-slate-950/55 border border-white/25 p-1.5 rounded-2xl"
         aria-label="Kontrol Arah Kiri dan Kanan"
       >
         <div
-          className={`touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center border-2 ${
+          className={`touch-btn w-13 h-13 sm:w-15 sm:h-15 rounded-xl flex items-center justify-center border-2 ${
             leftActive
               ? 'bg-sky-400/95 border-white text-slate-950 touch-btn-active'
               : 'bg-slate-900/60 border-white/30 text-white'
           }`}
         >
-          <ChevronLeft className="w-8 h-8 stroke-[2.8]" />
+          <ChevronLeft className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.8]" />
         </div>
         <div
-          className={`touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center border-2 ${
+          className={`touch-btn w-13 h-13 sm:w-15 sm:h-15 rounded-xl flex items-center justify-center border-2 ${
             rightActive
               ? 'bg-sky-400/95 border-white text-slate-950 touch-btn-active'
               : 'bg-slate-900/60 border-white/30 text-white'
           }`}
         >
-          <ChevronRight className="w-8 h-8 stroke-[2.8]" />
+          <ChevronRight className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.8]" />
         </div>
       </div>
 
       {/* Right Action Buttons */}
-      <div className="pointer-events-auto flex items-end gap-3">
+      <div className="pointer-events-auto flex items-end gap-2.5 sm:gap-3">
         <button
           type="button"
           onPointerDown={handleFireDown}
           onPointerUp={handleFireUp}
           onPointerCancel={handleFireUp}
           aria-label="Tembak Api"
-          className={`touch-btn w-13 h-13 sm:w-14 sm:h-14 rounded-full flex flex-col items-center justify-center border-2 font-pixel text-[7px] ${
+          className={`touch-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex flex-col items-center justify-center border-2 font-pixel text-[7px] ${
             canFire
               ? fireActive
                 ? 'bg-orange-400/95 border-white text-slate-950 touch-btn-active'
@@ -212,7 +212,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
               : 'bg-slate-950/35 border-white/20 text-white/40'
           }`}
         >
-          <Flame className="w-5 h-5" />
+          <Flame className="w-4 h-4 sm:w-5 sm:h-5" />
           <span>API</span>
         </button>
 
@@ -222,13 +222,13 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           onPointerUp={handleJumpUp}
           onPointerCancel={handleJumpUp}
           aria-label="Lompat"
-          className={`touch-btn w-18 h-18 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center border-2 font-pixel text-[8px] ${
+          className={`touch-btn w-16 h-16 sm:w-19 sm:h-19 rounded-full flex flex-col items-center justify-center border-2 font-pixel text-[7px] sm:text-[8px] ${
             jumpActive
               ? 'bg-amber-300 border-white text-slate-950 touch-btn-active'
               : 'bg-amber-400/85 border-amber-100 text-slate-950 shadow-[0_4px_0_rgba(120,53,15,0.85)]'
           }`}
         >
-          <ArrowUp className="w-8 h-8 stroke-[3]" />
+          <ArrowUp className="w-7 h-7 sm:w-8 sm:h-8 stroke-[3]" />
           <span>LOMPAT</span>
         </button>
       </div>

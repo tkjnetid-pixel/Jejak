@@ -52,6 +52,19 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          node << 'EOF'
+          const fs = require('fs');
+          const p = 'android/app/src/main/AndroidManifest.xml';
+          if (fs.existsSync(p)) {
+            let xml = fs.readFileSync(p, 'utf8');
+            if (!xml.includes('android:screenOrientation')) {
+              xml = xml.replace('<activity', '<activity\n            android:screenOrientation="fullUser"');
+            } else {
+              xml = xml.replace(/android:screenOrientation="[^"]*"/, 'android:screenOrientation="fullUser"');
+            }
+            fs.writeFileSync(p, xml);
+          }
+          EOF
           npx cap sync android
 
       - name: Build Debug APK

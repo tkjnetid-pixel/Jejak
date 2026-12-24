@@ -113,8 +113,8 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/88 flex items-center justify-center p-3 sm:p-5">
-      <div className="retro-panel w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-xl">
+    <div className="fixed inset-0 z-50 bg-slate-950/88 flex items-center justify-center p-2 sm:p-4 safe-x safe-top safe-bottom">
+      <div className="retro-panel w-full max-w-2xl max-h-[94dvh] flex flex-col overflow-hidden rounded-xl">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b-2 border-slate-700 bg-slate-900">
           <div className="flex items-center gap-2.5 min-w-0">

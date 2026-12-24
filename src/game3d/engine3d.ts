@@ -378,9 +378,12 @@ export class Bima3DEngine {
     if (this.orientation === 'portrait' || aspect < 1.05) {
       this.camera.fov = 52;
       this.camZWorld = THREE.MathUtils.clamp(16.5 / Math.max(0.58, aspect), 18, 27);
+    } else if (aspect < 1.5) {
+      this.camera.fov = 44;
+      this.camZWorld = THREE.MathUtils.clamp(24 / aspect, 16, 19.5);
     } else {
       this.camera.fov = 42;
-      this.camZWorld = 16.0;
+      this.camZWorld = THREE.MathUtils.clamp(15.2 + (aspect > 2.0 ? 0.6 : 0), 15.2, 16.5);
     }
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.cssW, this.cssH, false);
