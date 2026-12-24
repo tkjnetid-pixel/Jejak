@@ -1,4 +1,4 @@
-name: Build & Check Bima Bros
+name: Build & Check Pendekar Caping 3D
 
 on:
   push:
@@ -41,5 +41,5 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v6
         with:
-          name: bima-bros-dist
+          name: pendekar-caping-3d-dist
           path: dist

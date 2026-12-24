@@ -547,12 +547,14 @@ function GameShell() {
 
           <div className="flex flex-col items-center text-center max-w-lg w-full">
             <h1
-              className="font-pixel text-3xl sm:text-5xl text-amber-400 leading-tight animate-float-slow"
+              className="font-pixel text-2xl sm:text-4xl text-amber-400 leading-snug animate-float-slow"
               style={{
                 textShadow: '0 5px 0 #78350f, 0 8px 18px rgba(0,0,0,0.65)',
               }}
             >
-              BIMA BROS
+              PENDEKAR
+              <br />
+              CAPING 3D
             </h1>
             <p className="mt-3 text-sm sm:text-base font-semibold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
               Petualangan 3D · 50 Model Jalur · 5 Musim
